@@ -1,0 +1,111 @@
+Class EnterData:
+
+    Method main(args: String[]):
+        Initialize input as new Scanner(System.in)
+        Declare variables: teamNo, position, fastestTime as int and double
+        Declare variables: teamName, carCode, driverName, grandPrix, fileName as String
+        Set fileName to "default"
+        Set moreData to 'Y'
+        
+        Print "Welcome to the FIA F1 Data Entry Program"
+        Print new lines
+        
+        Print "What would you like to name your csv file?"
+        Read fileName from input
+        
+        Call writeHeader(fileName, "TeamName, CarCode, DriverName, GrandPrix, PositionFinished, FastestLap")
+        
+        While moreData is 'Y':
+            Print "How many F1 teams are there?"
+            Read teamNo from input
+            
+            For i from 1 to teamNo:
+                Read newline from input
+                Print "Enter the data:"
+                
+                Set teamName to getString(input, "Team name: ")
+                Set carCode to getString(input, "Car Code: ")
+                Set driverName to getString(input, "Driver Name: ")
+                Set grandPrix to getString(input, "Grand Prix: ")
+                
+                Print "Position Finished (Did not finish = -1):"
+                Loop until valid position is entered:
+                    While input is not an integer:
+                        Print "Position Finished must be an integer. Enter again:"
+                        Clear invalid input
+                    Read position from input
+                    If position < -1:
+                        Print "Error: Position finished cannot be less than -1. Enter again:"
+                    Else if position == 0:
+                        Print "Error: Position finished cannot be 0. Enter again:"
+                
+                Print "Fastest Lap in seconds:"
+                Loop until valid fastestTime is entered:
+                    While input is not a double:
+                        Print "Fastest Lap must be a double. Enter again:"
+                        Clear invalid input
+                    Read fastestTime from input
+                    If fastestTime < 0:
+                        Print "Error: Fastest Lap must be a non-negative double. Enter again:"
+                
+                Call writeToCSV(fileName, teamName, carCode, driverName, grandPrix, position, fastestTime)
+            
+            Print "Would you like to enter more data (Y or N)?"
+            Read moreData from input
+            Convert moreData to uppercase
+            
+        Print "The current data looks like this:"
+        Call readFile(fileName + ".csv")
+        Close input
+
+    Method getString(input: Scanner, prompt: String) returns String:
+        Split prompt by ": "
+        Set variableName to first part of prompt
+        Loop forever:
+            Print prompt
+            Read name from input and convert to uppercase
+            If name is not empty:
+                Return name
+            Print "Error: " + variableName + " cannot be empty. Try again:"
+
+    Method readFile(pFileName: String):
+        Declare fileStream as FileInputStream
+        Declare isr as InputStreamReader
+        Declare bufRdr as BufferedReader
+        Declare line as String
+        Try:
+            Initialize fileStream with pFileName
+            Initialize isr with fileStream
+            Initialize bufRdr with isr
+            Read line from bufRdr
+            While line is not null:
+                Print line
+                Read next line from bufRdr
+            Close fileStream
+        Catch IOException as errorDetails:
+            If fileStream is not null:
+                Try to close fileStream
+                Catch IOException
+            Print "Error in fileProcessing: " + errorDetails.getMessage()
+
+    Method writeHeader(fileName: String, header: String):
+        Declare fileStrm as FileOutputStream
+        Declare pw as PrintWriter
+        Try:
+            Initialize fileStrm with fileName + ".csv" in append mode
+            Initialize pw with fileStrm
+            Print header to pw
+            Close pw
+        Catch IOException as error:
+            Print "Error in writing to file: " + error.getMessage()
+
+    Method writeToCSV(fileName: String, teamName: String, carCode: String, driverName: String, grandPrix: String, position: int, fastestTime: double):
+        Declare fileStrm as FileOutputStream
+        Declare pw as PrintWriter
+        Try:
+            Initialize fileStrm with fileName + ".csv" in append mode
+            Initialize pw with fileStrm
+            Print teamName, carCode, driverName, grandPrix, position, fastestTime to pw
+            Close pw
+        Catch IOException as error:
+            Print "Error in writing to file: " + error.getMessage"

@@ -1,0 +1,155 @@
+BEGIN
+MAIN():
+    DECLARE input AS Scanner
+    DECLARE fileName, carCode, teamName AS STRING
+    DECLARE analysisType AS INTEGER
+
+    PRINT "Welcome to the FIA F1 analysis program"
+    PRINT "Enter the name of the file containing the data: "
+    SET fileName = input.nextLine()
+    
+    // Read data from the CSV file into the teams array
+    SET teams = readData(fileName + ".csv")
+
+    PRINT "Select from the following: 1. An all teams analysis 2. Single teams analysis"
+
+    // Loop until a valid analysis type is entered
+    DO:
+        WHILE input does not have next integer:
+            PRINT "Your choice must be an integer. Enter again: "
+            input.next()
+        SET analysisType = input.nextInt()
+        IF analysisType is not 1 or 2:
+            PRINT "Invalid input. Please enter either 1 or 2."
+    WHILE analysisType is not 1 or 2
+
+    IF analysisType == 1:
+        PRINT "Please enter the car code: "
+        SET carCode = input.nextLine().toUpperCase()
+        input.next()
+        CALL AllTeams(teams, carCode)
+
+    IF analysisType == 2:
+        PRINT "Please enter the name of the Team: "
+        SET teamName = input.nextLine().toUpperCase()
+        input.next()
+        CALL singleTeam(teams, teamName)
+
+    input.close()
+
+FUNCTION readData(fileName):
+    DECLARE teamCount, initialCount AS INTEGER
+    DECLARE newTeams AS ARRAY OF Team WITH size initialCount
+    DECLARE fileStream AS FileInputStream
+    DECLARE isr AS InputStreamReader
+    DECLARE bufRdr AS BufferedReader
+    DECLARE line AS STRING
+
+    TRY:
+        OPEN fileStream WITH fileName
+        SET isr = new InputStreamReader(fileStream)
+        SET bufRdr = new BufferedReader(isr)
+        bufRdr.readLine()  // Skip header line
+        SET line = bufRdr.readLine()
+
+        WHILE line IS NOT NULL:
+            SPLIT line by comma INTO data ARRAY
+            SET teamName = data[0].trim()
+            SET carCode = data[1].trim()
+            SET driverName = data[2].trim()
+            SET grandPrix = data[3].trim()
+            SET position = INTEGER.parseInt(data[4].trim())
+            SET fastestTime = DOUBLE.parseDouble(data[5].trim())
+
+            IF teamCount >= newTeams.length:
+                RESIZE newTeams to double its size
+
+            SET newTeams[teamCount] = new Team(teamName, carCode, driverName, grandPrix, position, fastestTime)
+            INCREMENT teamCount
+
+            SET line = bufRdr.readLine()  // Read next line
+
+        fileStream.close()
+    CATCH IOException AS errorDetails:
+        IF fileStream IS NOT NULL:
+            TRY:
+                fileStream.close()
+            CATCH IOException AS ex2:
+                PRINT "Error: " + ex2
+
+        PRINT "Error in fileProcessing: " + errorDetails.getMessage()
+
+    RETURN copyOf(newTeams, teamCount)
+
+FUNCTION AllTeams(teams, carCode):
+    CALL checkCompleted(teams)
+    CALL checkIncomplete(teams)
+    CALL sortSlowest(teams)
+    CALL printFastest(teams)
+    CALL sortFastest(teams)
+    CALL printOrder(teams)
+    CALL sortByCarCode(teams, carCode)
+
+FUNCTION singleTeam(teams, teamName):
+    CALL sortSlowest(teams)
+    PRINT "Drivers in team" + teamName + "Sorted based on speed in descending order: "
+    CALL printTeam(teams, teamName)
+
+    CALL sortFastest(teams)
+    PRINT "Drivers in team" + teamName + "Sorted based on speed in ascending order: "
+    CALL printTeam(teams, teamName)
+
+FUNCTION printTeam(teams, teamName):
+    FOR each team IN teams:
+        IF teamName equals team.getTeamName():
+            PRINT team.getDriverName()
+
+FUNCTION sortSlowest(teams):
+    FOR i = 0 TO length of teams - 1:
+        FOR j = 0 TO length of teams - 1 - i:
+            IF teams[j].getFastestTime() > teams[j + 1].getFastestTime():
+                SWAP teams[j] AND teams[j + 1]
+
+FUNCTION sortFastest(teams):
+    FOR i = 0 TO length of teams - 1:
+        FOR j = 0 TO length of teams - 1 - i:
+            IF teams[j].getFastestTime() < teams[j + 1].getFastestTime():
+                SWAP teams[j] AND teams[j + 1]
+
+FUNCTION printFastest(teams):
+    PRINT "Fastest Team: " + teams[0].getTeamName()
+
+FUNCTION printOrder(teams):
+    PRINT "Teams sorted by fastest lap (descending order):"
+    FOR each team IN teams:
+        PRINT team.getTeamName() + " - Fastest Lap: " + team.getFastestTime()
+
+FUNCTION sortByCarCode(teams, carCode):
+    IF teams IS NULL OR length of teams == 0:
+        PRINT "No teams available."
+        RETURN
+
+    PRINT "Driver and Team name based on Car Code: "
+    SET found = FALSE
+    FOR each team IN teams:
+        IF carCode equals team.getCarCode():
+            PRINT team.getTeamName() + ": " + team.getDriverName()
+            SET found = TRUE
+
+    IF NOT found:
+        PRINT "No teams found with Car Code: " + carCode
+
+FUNCTION checkIncomplete(teams):
+    PRINT "Teams with no driver completing the race: "
+    FOR each team IN teams:
+        IF team.getPosition() == -1:
+            team.setFastestTime(205.5)
+            PRINT team.getTeamName()
+
+FUNCTION checkCompleted(teams):
+    PRINT "Teams with at least one driver completing the race: "
+    FOR each team IN teams:
+        IF team.getPosition() != -1:
+            PRINT team.getTeamName()
+
+END

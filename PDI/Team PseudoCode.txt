@@ -1,0 +1,84 @@
+Class Team:
+
+    Attributes:
+        teamName: String
+        carCode: String
+        driverName: String
+        grandPrix: String
+        position: int
+        fastestTime: double
+
+    Constructor:
+        Method Team(teamName: String, carCode: String, driverName: String, grandPrix: String, position: int, fastestTime: double):
+            Set this.teamName to teamName
+            Set this.carCode to carCode
+            Set this.driverName to driverName
+            Set this.grandPrix to grandPrix
+            Set this.position to position
+            Set this.fastestTime to fastestTime
+
+    Default Constructor:
+        Method Team():
+            Set teamName to "Ferrari"
+            Set carCode to "RB21"
+            Set driverName to "Max Verstappen"
+            Set grandPrix to "Australia"
+            Set position to 12
+            Set fastestTime to 205.50
+
+    Copy Constructor:
+        Method Team(team: Team):
+            Set this.teamName to team.getTeamName()
+            Set this.carCode to team.getCarCode()
+            Set this.driverName to team.getDriverName()
+            Set this.grandPrix to team.getGrandPrix()
+            Set this.position to team.getPosition()
+            Set this.fastestTime to team.getFastestTime()
+
+    Getter Method:
+        Method getTeamName() returns String:
+            Return teamName
+
+    Setter Method:
+        Method setTeamName(teamName: String):
+            Set this.teamName to teamName
+
+    Getter Method:
+        Method getCarCode() returns String:
+            Return carCode
+
+    Setter Method:
+        Method setCarCode(carCode: String):
+            Set this.carCode to carCode
+
+    Getter Method:
+        Method getDriverName() returns String:
+            Return driverName
+
+    Setter Method:
+        Method setDriverName(driverName: String):
+            Set this.driverName to driverName
+
+    Getter Method:
+        Method getGrandPrix() returns String:
+            Return grandPrix
+
+    Setter Method:
+        Method setGrandPrix(grandPrix: String):
+            Set this.grandPrix to grandPrix
+
+    Getter Method:
+        Method getPosition() returns int:
+            Return position
+
+    Setter Method:
+        Method setPosition(position: int):
+            Set this.position to position
+
+    Getter Method:
+        Method getFastestTime() returns double:
+            Return fastestTime
+
+    Setter Method:
+        Method setFastestTime(fastestTime: double):
+            Set this.fastestTime to fastestTime
